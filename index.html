@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Directory</title>
+<style>
+  :root {
+    --bg-primary: #0d1117;
+    --bg-card: #161b22;
+    --bg-card-hover: #1f2630;
+    --border-color: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --accent-blue: #58a6ff;
+    --accent-purple: #bc8cff;
+    --pixel-color: #58a6ff; /* 화면을 덮는 사각형 알갱이 색상 */
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 60px 24px;
+    overflow-x: hidden;
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 24px;
+  }
+
+  .sub-tag {
+    font-family: 'Consolas', monospace;
+    color: var(--accent-blue);
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .desc {
+    color: var(--text-secondary);
+    margin-top: 8px;
+    font-size: 0.98rem;
+  }
+
+  /* HTML 파일 블록 그리드 */
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .file-block {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 28px 24px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 0.22s ease,
+                background-color 0.22s ease,
+                box-shadow 0.22s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 150px;
+    user-select: none;
+  }
+
+  .file-block:hover {
+    transform: translateY(-5px);
+    background-color: var(--bg-card-hover);
+    border-color: var(--accent-blue);
+    box-shadow: 0 12px 28px rgba(88, 166, 255, 0.15);
+  }
+
+  .file-block:active {
+    transform: scale(0.98);
+  }
+
+  .block-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .file-ext {
+    font-family: 'Consolas', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    background: rgba(88, 166, 255, 0.12);
+    border: 1px solid rgba(88, 166, 255, 0.3);
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+
+  .arrow-icon {
+    color: var(--text-secondary);
+    font-family: 'Consolas', monospace;
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .file-block:hover .arrow-icon {
+    color: var(--accent-blue);
+    transform: translateX(4px);
+  }
+
+  .file-name {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+
+  .file-path {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    font-family: 'Consolas', monospace;
+  }
+
+  /* 사각형 알갱이(픽셀) 화면 전환 오버레이 */
+  #pixel-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    display: grid;
+  }
+
+  .pixel-cell {
+    background-color: var(--pixel-color);
+    opacity: 0;
+    transform: scale(0.15) rotate(12deg);
+    border-radius: 3px;
+    transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                opacity 0.24s ease-out;
+  }
+
+  /* 알갱이가 '뾰로롱' 팝업되며 화면을 덮는 상태 */
+  .pixel-cell.active {
+    opacity: 1;
+    transform: scale(1.04) rotate(0deg); /* 틈새 방지를 위해 1.04배 확대 */
+  }
+
+  .status-msg {
+    color: var(--text-secondary);
+    font-family: 'Consolas', monospace;
+    grid-column: 1 / -1;
+    padding: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="sub-tag">// REPOSITORY HTML INDEX</span>
+    <h1>Portfolio &amp; Project Pages</h1>
+    <p class="desc">확인할 HTML 문서 블록을 클릭하세요.</p>
+  </header>
+
+  <main class="grid-container" id="block-grid">
+    <div class="status-msg">HTML 파일 목록을 불러오는 중...</div>
+  </main>
+</div>
+
+<!-- 사각형 알갱이 전환 레이어 -->
+<div id="pixel-overlay"></div>
+
+<script>
+  /**
+   * [로컬 테스트 또는 API 제한 시 사용할 기본 HTML 목록]
+   * GitHub Pages에 배포되면 자동으로 레포지토리의 실제 .html 파일들을 읽어오며,
+   * 로컬 PC에서 직접 열었을 때는 아래 목록이 표시됩니다.
+   */
+  const FALLBACK_FILES = [
+    { name: "portfolio.html", path: "./portfolio.html" },
+    { name: "project-rift.html", path: "./project-rift.html" },
+    { name: "project-diensoft.html", path: "./project-diensoft.html" },
+    { name: "project-refit.html", path: "./project-refit.html" }
+  ];
+
+  const gridEl = document.getElementById("block-grid");
+  const overlayEl = document.getElementById("pixel-overlay");
+  let isTransitioning = false;
+
+  // 1. GitHub Pages URL에서 자동으로 owner와 repo 이름 추출
+  function getGitHubRepoInfo() {
+    const host = window.location.hostname;
+    const pathname = window.location.pathname;
+
+    if (!host.endsWith("github.io")) return null;
+
+    const owner = host.split(".")[0];
+    const pathSegments = pathname.split("/").filter(Boolean);
+    // username.github.io 루트 사이트면 repo 이름도 username.github.io
+    const repo = pathSegments.length > 0 ? pathSegments[0] : `${owner}.github.io`;
+
+    return { owner, repo };
+  }
+
+  // 2. 레포지토리 내 모든 HTML 파일 가져오기 (하위 폴더 포함)
+  async function loadHtmlFiles() {
+    const repoInfo = getGitHubRepoInfo();
+
+    if (!repoInfo) {
+      renderBlocks(FALLBACK_FILES);
+      return;
+    }
+
+    try {
+      // Git Trees API를 사용해 레포지토리 전체 파일 트리 조회
+      const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/git/trees/main?recursive=1`;
+      let res = await fetch(apiUrl);
+
+      // 기본 브랜치가 master인 경우 대비
+      if (!res.ok) {
+        res = await fetch(`https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/git/trees/master?recursive=1`);
+      }
+
+      if (!res.ok) throw new Error("GitHub API 호출 실패");
+
+      const data = await res.json();
+      const htmlFiles = (data.tree || [])
+        .filter(item =>
+          item.type === "blob" &&
+          item.path.toLowerCase().endsWith(".html") &&
+          item.path.toLowerCase() !== "index.html" // 자기 자신(index.html) 제외
+        )
+        .map(item => {
+          const parts = item.path.split("/");
+          return {
+            name: parts[parts.length - 1],
+            path: `./${item.path}`
+          };
+        });
+
+      renderBlocks(htmlFiles.length > 0 ? htmlFiles : FALLBACK_FILES);
+    } catch (err) {
+      console.warn("로컬/폴백 모드로 전환합니다:", err);
+      renderBlocks(FALLBACK_FILES);
+    }
+  }
+
+  // 3. 블록 렌더링
+  function renderBlocks(files) {
+    gridEl.innerHTML = "";
+
+    files.forEach(file => {
+      const block = document.createElement("div");
+      block.className = "file-block";
+      block.innerHTML = `
+        <div class="block-top">
+          <span class="file-ext">HTML</span>
+          <span class="arrow-icon">↗</span>
+        </div>
+        <div>
+          <div class="file-name">${file.name}</div>
+          <div class="file-path">${file.path}</div>
+        </div>
+      `;
+
+      block.addEventListener("click", (e) => {
+        if (isTransitioning) return;
+        triggerPixelTransition(file.path, e.clientX, e.clientY);
+      });
+
+      gridEl.appendChild(block);
+    });
+  }
+
+  // 4. 사각형 알갱이(픽셀 그리드) 화면 전환 효과
+  function triggerPixelTransition(targetUrl, clickX, clickY) {
+    isTransitioning = true;
+    overlayEl.style.pointerEvents = "auto";
+    overlayEl.innerHTML = "";
+
+    // 화면 크기에 맞춰 사각형 알갱이 크기(약 48px) 계산
+    const cellSize = 48;
+    const cols = Math.ceil(window.innerWidth / cellSize);
+    const rows = Math.ceil(window.innerHeight / cellSize);
+
+    overlayEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    overlayEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+    const palette = ["#58a6ff", "#388bfd", "#79c0ff", "#1f6feb", "#bc8cff"];
+    const cells = [];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cell = document.createElement("div");
+        cell.className = "pixel-cell";
+        // 알갱이마다 은은한 블루/퍼플 톤 변화 부여
+        cell.style.backgroundColor = palette[(r + c + Math.floor(Math.random() * 3)) % palette.length];
+        overlayEl.appendChild(cell);
+
+        // 클릭한 위치에서의 거리 + 랜덤 지터(Jitter)를 섞어 "뾰로롱" 퍼지는 타이밍 계산
+        const cellCenterX = (c + 0.5) * (window.innerWidth / cols);
+        const cellCenterY = (r + 0.5) * (window.innerHeight / rows);
+        const dist = Math.hypot(cellCenterX - clickX, cellCenterY - clickY);
+        const maxDist = Math.hypot(window.innerWidth, window.innerHeight);
+
+        const baseDelay = (dist / maxDist) * 320;
+        const randomJitter = Math.random() * 160;
+        const totalDelay = baseDelay + randomJitter;
+
+        cells.push({ el: cell, delay: totalDelay });
+      }
+    }
+
+    // 리플로우 강제 후 순차 애니메이션 실행
+    void overlayEl.offsetWidth;
+
+    let maxFinishTime = 0;
+    cells.forEach(({ el, delay }) => {
+      if (delay > maxFinishTime) maxFinishTime = delay;
+      setTimeout(() => {
+        el.classList.add("active");
+      }, delay);
+    });
+
+    // 모든 알갱이가 화면을 완전히 덮은 뒤 페이지 이동
+    setTimeout(() => {
+      window.location.href = targetUrl;
+    }, maxFinishTime + 340);
+  }
+
+  // 브라우저 뒤로가기 시 오버레이 초기화
+  window.addEventListener("pageshow", () => {
+    isTransitioning = false;
+    overlayEl.innerHTML = "";
+    overlayEl.style.pointerEvents = "none";
+  });
+
+  loadHtmlFiles();
+</script>
+</body>
+</html>
