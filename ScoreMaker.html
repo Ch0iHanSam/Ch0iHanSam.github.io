@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>악보 세로 병합 PDF 메이커</title>
+    <link rel="stylesheet" href="./transition.css" />
     <!-- PDF 생성을 위한 jsPDF 라이브러리 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -15,6 +16,25 @@
             align-items: center;
             padding: 40px 20px;
             margin: 0;
+        }
+        .back-home-btn {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            background: rgba(17, 24, 39, 0.85);
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 999px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            transition: background-color 0.2s, transform 0.15s;
+            z-index: 100;
+        }
+        .back-home-btn:hover {
+            background: #111827;
+            transform: translateY(-1px);
         }
         .container {
             background: white;
@@ -105,6 +125,8 @@
     </style>
 </head>
 <body>
+
+<a href="./index.html" class="back-home-btn">← 목록으로</a>
 
 <div class="container">
     <h1>🎼 악보 페이지 자동 배치기</h1>

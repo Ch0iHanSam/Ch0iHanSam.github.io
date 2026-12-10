@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>소리새 노래맞추기</title>
+    <link rel="stylesheet" href="./transition.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-    <script src="./transition.js"></script>
     <style>
         body {
             font-family: 'Noto Sans KR', sans-serif;
@@ -130,6 +130,11 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 relative">
+
+    <!-- 런처(index.html) 복귀 버튼 -->
+    <a href="./index.html" class="fixed top-3 left-4 text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-gray-200 px-3 py-1.5 rounded-full border border-slate-600/60 shadow transition z-40">
+        ← 목록으로
+    </a>
 
     <!-- 1. 룰렛 메인 화면 영역 -->
     <div id="rouletteScreen" class="w-full flex flex-col items-center justify-center">
@@ -281,7 +286,7 @@
             </div>
         </div>
 
-        <!-- 메인 페이지 이동 버튼 -->
+        <!-- 룰렛 화면 이동 버튼 -->
         <button id="goToMainBtn" class="w-full py-3.5 bg-gray-700 hover:bg-gray-600 active:scale-95 text-white font-bold rounded-xl shadow-lg transition text-center border border-gray-500">
             🏠 메인 페이지로 돌아가기
         </button>
@@ -1239,5 +1244,6 @@
             });
         });
     </script>
+    <script src="./transition.js"></script>
 </body>
 </html>
