@@ -1,0 +1,30 @@
+/* 대각선 슬라이스 오버레이 */
+.diagonal-wipe {
+  position: fixed;
+  top: 0;
+  left: -25%;
+  width: 150%;
+  height: 100%;
+  background: #111827; /* 원하는 전환 색상으로 변경 가능 */
+  z-index: 9999;
+  pointer-events: none;
+  /* 초기 상태: 화면 오른쪽 밖으로 대기 */
+  transform: translateX(100%) skewX(-18deg);
+  transition: transform 0.55s cubic-bezier(0.77, 0, 0.175, 1);
+  will-change: transform;
+}
+
+/* 화면을 덮을 때 (페이지 떠날 때) */
+.diagonal-wipe.cover {
+  transform: translateX(0%) skewX(-18deg);
+}
+
+/* 화면을 열고 나갈 때 (페이지 진입 시) */
+.diagonal-wipe.reveal {
+  transform: translateX(-100%) skewX(-18deg);
+}
+
+/* 트랜지션 없이 즉시 위치 초기화용 */
+.diagonal-wipe.no-transition {
+  transition: none !important;
+}
