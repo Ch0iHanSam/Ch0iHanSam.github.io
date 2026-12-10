@@ -6,7 +6,6 @@
 
   // 2. 페이지 진입 시 오버레이 걷어내기 (Reveal)
   function revealPage() {
-    // 브라우저 렌더링 프레임 확보 후 애니메이션 실행
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         wipe.classList.remove('no-transition', 'cover');
@@ -15,12 +14,22 @@
     });
   }
 
-  // 일반 로드 및 뒤로가기(bfcache 복원) 모두 대응
-  window.addEventListener('pageshow', (event) => {
+  function startReveal() {
     wipe.classList.add('no-transition');
     wipe.classList.remove('reveal');
     wipe.classList.add('cover');
     revealPage();
+  }
+
+  // 일반 로드(리소스 완료 후) 및 뒤로가기(bfcache 복원) 모두 대응
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) {
+      startReveal();
+    } else if (document.readyState === 'complete') {
+      startReveal();
+    } else {
+      window.addEventListener('load', startReveal, { once: true });
+    }
   });
 
   // 3. 페이지 이동 함수 (외부에서도 호출 가능하도록 전역 등록)
